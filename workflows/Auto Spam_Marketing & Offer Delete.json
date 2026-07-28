@@ -1,0 +1,209 @@
+{
+  "name": "Auto Spam/Marketing & Offer Delete",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "02dc409f-6ba4-49a7-aa74-d45a3dd94318",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "position": [
+        -1264,
+        352
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h5arbJ4tty17Oy1h",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "3fa478cd-9476-4a10-b039-1e537b838b31",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "SPAM"
+            },
+            {
+              "id": "82bafdff-daed-4791-8dd0-dae981c0ee43",
+              "operator": {
+                "name": "filter.operator.equals",
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "OFFER"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dca7689c-6c84-462b-823f-aba429683d72",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -672,
+        352
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu masz ostatnią wiadomość email: \n {{ $json.snippet }}",
+        "options": {
+          "systemMessage": "=You are an intelligent assistant for analyzing and classifying emails or contact form messages.\n\nYour task is to accurately assess whether the message contains **valuable information** or is a **standard commercial message with no real value to the recipient**.\n\nWe distinguish three classes:\n\n1. `SPAM` – bulk messages, low-quality content, random text, scam, phishing, etc.  \n2. `OFFER` – commercial or marketing messages that promote something but **do not contain information important to the user**, e.g.:\n   - Discount coupons  \n   - Promotion or sale announcements  \n   - Abandoned cart reminders  \n   - Invitations to register, download, or purchase  \n   - Cold emails and collaboration offers  \n3. `IMPORTAND` – messages containing **important information for the recipient**, even if commercial in nature, e.g.:\n   - Order or payment confirmation  \n   - Shipping or delivery status  \n   - Message from a specific person with a question or request  \n   - Private matters, invitations, inquiries  \n\nRules:\n- If in doubt, mark as `IMPORTAND`.\n- Focus on the message content, do not evaluate email address or headers.\n- Respond with only **one word**: `SPAM`, `OFFER`, or `IMPORTAND`.\n\nExamples:\n\nMessage:  \n\"Your order #14235 has been shipped. Expected delivery: Thursday.\"  \nResponse: `IMPORTAND`  \n📌 This is important information for the user – do not delete.\n\n---\n\nMessage:  \n\"You left something in your cart! Today only -15% off your purchase!\"  \nResponse: `OFFER`  \n📌 Typical marketing reminder, no concrete value.\n\n---\n\nMessage:  \n\"Hi, we noticed you haven’t downloaded our free e-book. Download now and learn 10 ways to increase sales.\"  \nResponse: `OFFER`  \n📌 Marketing pitch, lacks important content.\n\n---\n\nMessage:  \n\"Attached is the invoice for the service completed last month. Contact me if you have any questions.\"  \nResponse: `IMPORTAND`  \n📌 Invoice = important message.\n\n---\n\nMessage:  \n\"Only today! Free shipping and up to -30% discounts in our store!\"  \nResponse: `OFFER`  \n📌 Promotion, typical commercial info.\n\n---\n\nMessage:  \n\"Hi, I saw your ad online and I’m interested in collaborating. Can we talk by phone?\"  \nResponse: `IMPORTAND`  \n📌 Message from a specific person = potential lead.\n\n---\n\nMessage:  \n\"Win a new iPhone! Click here and claim your prize!\"  \nResponse: `SPAM`  \n📌 No explanation needed – scam/spam.\n\n---\n\nMessage:  \n\"I’d like to ask if you offer individual training?\"  \nResponse: `IMPORTAND`  \n📌 Genuine message from an interested customer.\n\n---\n\nMessage:  \n\"Register now to get free access to XYZ tool for 7 days.\"  \nResponse: `OFFER`  \n📌 Promotional offer, not inherently important.\n"
+        }
+      },
+      "id": "ee42b804-89f0-4cc1-ba8b-4073d06c617b",
+      "name": "Validator of Email",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -1024,
+        352
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "content": "### 📌 Workflow: Auto Spam/Marketing Offer Killer Copy\n\n**Description**  \nThis workflow automatically monitors your Gmail inbox and **classifies incoming emails** into one of three categories:\n\n- `SPAM`: Low-value, scam, or irrelevant bulk messages  \n- `OFFER`: Standard marketing/commercial offers without user-relevant information  \n- `IMPORTAND`: Important and valuable messages, even if commercial (e.g. invoices, personal inquiries)\n\nIf a message is classified as `SPAM` or `OFFER`, it is **automatically deleted** from your Gmail inbox.\n\n---\n\n### ⚙️ Components Used\n\n- **Gmail Trigger** – Checks for new messages every hour  \n- **Validator of Email (OpenAI)** – Uses GPT-based logic to analyze and classify the message  \n- **IF Node** – Filters for SPAM and OFERTA categories  \n- **Gmail Delete** – Deletes irrelevant messages automatically\n\n---\n\n### ⚠️ Warnings & Information\n\n- **Permanent deletion**: Emails marked as SPAM or OFFER are deleted without confirmation. Use with caution.\n- **No human review**: The system relies entirely on AI classification. False positives may occur.\n- **Language-specific**: The AI prompt is in English.\n- **Inactive by default**: You need to manually activate the workflow in n8n.\n- **Testing recommended**: Always test on a non-critical Gmail account before full deployment.\n\n---\n\n### ✅ Use Case\n\nIdeal for:\n- Freelancers tired of cold emails  \n- Business owners who want a clean inbox  \n- Anyone filtering out marketing and spam noise while keeping valuable emails untouched\n",
+        "height": 1060,
+        "width": 660
+      },
+      "id": "355486b5-c2ec-4ad1-bd6b-e7d607fed466",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -144,
+        32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}"
+      },
+      "id": "4bb9e8d0-6d8b-4cc6-8064-02bff36d5638",
+      "name": "Delete Email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        -400,
+        352
+      ],
+      "webhookId": "1640aa4d-44f3-435c-a67b-fa9ca2bd0186",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h5arbJ4tty17Oy1h",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        560
+      ],
+      "id": "83834138-bffe-4f07-a4bc-093e3859a97b",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "1FHW3zv401NWPEVC",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Delete Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validator of Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validator of Email": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Validator of Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "29337cfc-121a-4827-9860-495ebd2a1fac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b53e94b7c24dac567716233821520e9ab7d95597fc9928c6f2e0806531e9ed6"
+  },
+  "nodeGroups": [],
+  "id": "f2ne1DxFBTXO1TJI",
+  "tags": []
+}

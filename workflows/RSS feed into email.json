@@ -1,0 +1,297 @@
+{
+  "name": "RSS feed into email",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "be7edb5e-8381-458b-86bf-5b90ef52d02a",
+      "name": "Every 1 hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -576,
+        48
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "4066b70f-553e-4619-94da-42027af1af7f",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        64,
+        48
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {},
+      "id": "ed340c9b-5cb5-48c4-b743-8a819606c618",
+      "name": "No Operation, do nothing",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        304,
+        -160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.urls }}",
+        "options": {}
+      },
+      "id": "0e850ed4-09dc-4400-a691-639cdbdbcc83",
+      "name": "RSS Read",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        304,
+        64
+      ],
+      "retryOnFail": true,
+      "typeVersion": 1,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "👆 Add your RSS feeds urls here.",
+        "height": 84,
+        "width": 162,
+        "color": 7
+      },
+      "id": "34ee30da-c7ed-4bb0-ace7-66b5fd2bc9af",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        208
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 👨‍🎤 Setup\n1. Add your email and email creds\n2. Add the RSS feed URLs you want to follow",
+        "height": 457,
+        "width": 447,
+        "color": 5
+      },
+      "id": "a0665fb0-1d95-4309-82bc-2cbed50cee70",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        -432
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "97b4e257-2413-4c78-8b33-1f7523bfe0cd",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              },
+              "leftValue": "={{ DateTime.fromISO($json.isoDate) }}",
+              "rightValue": "={{ DateTime.now().minus({hour: 1}) }}"
+            },
+            {
+              "id": "b37ee746-6b2c-45ad-80db-fa2750ce9a58",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              },
+              "leftValue": "={{ DateTime.fromISO($json.isoDate) }}",
+              "rightValue": "={{ DateTime.now() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "624f0a06-e7b5-40b9-afbd-c8d394dbfa5a",
+      "name": "If published in the last hour",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        512,
+        64
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "sendTo": "ENTER YOUR EMAIL HERE",
+        "subject": "=New post from {{ $json.link.extractDomain() }}: {{ $json.title }} ",
+        "message": "=Check out this new post from {{ $json.link.extractDomain() }} at {{ $json.link }}\n\n----\n\n {{ $json.contentSnippet }}",
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "id": "ada1d069-2be1-43bd-88c9-cf0de2f541d5",
+      "name": "Send email with each post",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        816,
+        112
+      ],
+      "typeVersion": 2.1,
+      "webhookId": "c2be8b96-7b7b-48f9-af98-97a9528f3aaf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0GbZj8Wtm4aKetIe",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "urls",
+        "options": {}
+      },
+      "id": "fcc853c6-5b50-41e4-a0cc-88b780f333de",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        -144,
+        48
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "257d7e0a-1c6e-42ca-825c-347fec574914",
+              "name": "urls",
+              "type": "array",
+              "value": "[\"https://www.anildash.com/feed.xml\", \"https://sive.rs/en.atom\"]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "24914e82-cd3f-4734-9629-7f6b355b15b0",
+      "name": "List of RSS feeds",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -352,
+        48
+      ],
+      "typeVersion": 3.3
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If published in the last hour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 1 hour": {
+      "main": [
+        [
+          {
+            "node": "List of RSS feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List of RSS feeds": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If published in the last hour": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Send email with each post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "81faaf11-b760-4153-aae9-7c04d18267c1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "900ea5d381c214a94d9c30bafd3ccda0df8eadff91a8c94130241d7ee78e09e0"
+  },
+  "nodeGroups": [],
+  "id": "r5CmQFqdXW8vxZWT",
+  "tags": []
+}

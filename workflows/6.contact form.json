@@ -1,0 +1,361 @@
+{
+  "name": "6.contact form",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact Us",
+        "formDescription": "We'll get back to you soon.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First Name",
+              "placeholder": "eg: John",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last Name",
+              "placeholder": "eg: Doe",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "eg: user@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company",
+              "placeholder": "eg: Apple Inc"
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "placeholder": "Type your message here ...",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Submit",
+          "path": "contact-us",
+          "ignoreBots": false,
+          "useWorkflowTimezone": true
+        }
+      },
+      "id": "139329a2-e275-43aa-8fd9-ce9f1d32242d",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -576,
+        240
+      ],
+      "webhookId": "45761b9d-b29f-4304-b0a3-e30602eec6b2",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "redirect",
+        "redirectUrl": "https://www.linkedin.com/in/abhijeet-mazumder-084271309?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "options": {}
+      },
+      "id": "e0b543cb-de1c-4c8f-a187-940e788ae10e",
+      "name": "Redirect Form",
+      "type": "n8n-nodes-base.form",
+      "position": [
+        304,
+        144
+      ],
+      "webhookId": "b644aa17-b0f2-4fe8-952c-bf166eeaa9aa",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "html": "<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background:linear-gradient(135deg,#e0f7ec,#f0fff5);height:100vh;display:flex;justify-content:center;align-items:center;\">\n  <div style=\"background:#fff;border:1px solid #d1e7dd;border-radius:12px;padding:50px 60px;box-shadow:0 6px 20px rgba(0,0,0,0.1);text-align:center;\">\n    <div style=\"font-size:20px;color:#333;\">\n      Your message has been received. We’ll get back to you shortly.\n    </div>\n  </div>\n</body>\n</html>\n"
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "✅ Thank You!",
+          "buttonLabel": "Redirect to Home"
+        }
+      },
+      "id": "d717c5b8-c56a-4aee-ba6d-62da51ea70cb",
+      "name": "Confirmation Form",
+      "type": "n8n-nodes-base.form",
+      "position": [
+        96,
+        144
+      ],
+      "webhookId": "d9d1c645-c2ed-48fa-b3d7-cbb9c76669bb",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "910ddd40-a124-4826-987b-5c6aef997a7a",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.messageId }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9847b714-7494-454c-b54c-0336870b907e",
+      "name": "If Email Sent",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -144,
+        240
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "fromEmail": "user@example.com",
+        "toEmail": "user@example.com",
+        "subject": "=🔔 New Contact Form Submission from {{ $json['First Name'] }} {{ $json['Last Name'] }}",
+        "html": "=<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>New Contact Submission</title>\n  </head>\n  <body\n    style=\"\n      margin: 0;\n      padding: 0;\n      background-color: #f4f6f8;\n      font-family: Arial, sans-serif;\n    \"\n  >\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding: 20px\">\n      <tr>\n        <td align=\"center\">\n          <table\n            width=\"600\"\n            cellpadding=\"0\"\n            cellspacing=\"0\"\n            style=\"\n              background-color: #ffffff;\n              border: 1px solid #e0e0e0;\n              border-radius: 8px;\n              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);\n              padding: 30px;\n            \"\n          >\n            <tr>\n              <td\n                style=\"\n                  text-align: center;\n                  font-size: 22px;\n                  font-weight: bold;\n                  color: #333333;\n                  padding-bottom: 20px;\n                \"\n              >\n                📬 New Contact Submission\n              </td>\n            </tr>\n\n            <tr>\n              <td style=\"border-top: 1px solid #eaeaea; padding-top: 20px\"></td>\n            </tr>\n\n            <tr>\n              <td style=\"font-size: 16px; color: #333; padding: 10px 0\">\n                <strong>First Name:</strong> {{ $json['First Name'] }}\n              </td>\n            </tr>\n\n            <tr>\n              <td\n                style=\"\n                  font-size: 16px;\n                  color: #333;\n                  padding: 10px 0;\n                  border-top: 1px solid #f0f0f0;\n                \"\n              >\n                <strong>Last Name:</strong> {{ $json['Last Name'] }}\n              </td>\n            </tr>\n\n            <tr>\n              <td\n                style=\"\n                  font-size: 16px;\n                  color: #333;\n                  padding: 10px 0;\n                  border-top: 1px solid #f0f0f0;\n                \"\n              >\n                <strong>Email:</strong> {{ $json.Company }}\n              </td>\n            </tr>\n\n            <tr>\n              <td\n                style=\"\n                  font-size: 16px;\n                  color: #333;\n                  padding: 10px 0;\n                  border-top: 1px solid #f0f0f0;\n                \"\n              >\n                <strong>Company:</strong> {{ $json.Company }}\n              </td>\n            </tr>\n\n            <tr>\n              <td\n                style=\"\n                  font-size: 16px;\n                  color: #333;\n                  padding: 10px 0;\n                  border-top: 1px solid #f0f0f0;\n                \"\n              >\n                <strong>Message:</strong>\n                <div\n                  style=\"\n                    margin-top: 8px;\n                    padding: 12px;\n                    background: #f9fafb;\n                    border-left: 4px solid #28a745;\n                    border-radius: 4px;\n                    color: #555;\n                  \"\n                >\n                  {{ $json.Message }}\n                </div>\n              </td>\n            </tr>\n\n            <tr>\n              <td\n                style=\"\n                  font-size: 12px;\n                  color: #999;\n                  text-align: center;\n                  padding-top: 30px;\n                  border-top: 1px solid #eaeaea;\n                \"\n              >\n                This message was submitted via the contact form on your website.\n              </td>\n            </tr>\n          </table>\n        </td>\n      </tr>\n    </table>\n  </body>\n</html>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c24e762c-12b2-489e-a195-c831ac8cbdb5",
+      "name": "Send Email to Support",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        -352,
+        240
+      ],
+      "webhookId": "52224f95-e14f-4b8f-8daa-601aac17b914",
+      "typeVersion": 2.1,
+      "credentials": {
+        "smtp": {
+          "id": "lACDLg650zcl2nEN",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Oops! Something Went Wrong",
+        "completionMessage": "We couldn’t process your submission. Please try again later.",
+        "options": {}
+      },
+      "id": "8c96a45c-ffda-4b08-bae9-f0e3d67ee51e",
+      "name": "Form",
+      "type": "n8n-nodes-base.form",
+      "position": [
+        96,
+        336
+      ],
+      "webhookId": "c4900b17-ea10-4c30-ab06-c5625ac450b0",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "183b6b7b-4b90-4b4f-87a9-6c8bab209476",
+      "name": "End (Success)",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        528,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "5d2bdefc-4983-4031-8a6a-d8e2dcdc3338",
+      "name": "End (Error)",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        304,
+        336
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Customize Fields \nChange the form fields, title, or descriptions in the formTrigger node.",
+        "height": 100
+      },
+      "id": "c18bfb05-1f8a-461a-a35b-fd781dfec992",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -640,
+        112
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Customize Email \nUpdate the email body or subject in the emailSend node.",
+        "height": 80,
+        "color": 4
+      },
+      "id": "e2f4455d-76ad-4c64-a9dd-3fb884b6ab78",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -400,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Customize Message Content\nChange custom html content",
+        "height": 80,
+        "width": 260
+      },
+      "id": "579e605c-2894-44b4-8b9e-efcb06e08dda",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -16,
+        32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Change Redirect URL \nRedirect to a different URL by editing the Redirect Form node.",
+        "height": 80
+      },
+      "id": "e445bf0c-3d8c-4ce3-bba6-301d4d26aa41",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Change Message\nConfigure the Error Message Output to Meet Your Implementation Requirements.",
+        "height": 100,
+        "width": 280
+      },
+      "id": "277b8e91-867d-4006-8c73-2f37aea8b004",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        496
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "End (Error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Email Sent": {
+      "main": [
+        [
+          {
+            "node": "Confirmation Form",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redirect Form": {
+      "main": [
+        [
+          {
+            "node": "End (Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmation Form": {
+      "main": [
+        [
+          {
+            "node": "Redirect Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Send Email to Support",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email to Support": {
+      "main": [
+        [
+          {
+            "node": "If Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a15a480f-64aa-4715-858f-2012a69e0644",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b53e94b7c24dac567716233821520e9ab7d95597fc9928c6f2e0806531e9ed6"
+  },
+  "nodeGroups": [],
+  "id": "XYHFEOaLhCNcIvVb",
+  "tags": []
+}

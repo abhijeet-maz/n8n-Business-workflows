@@ -1,0 +1,222 @@
+{
+  "name": "YoutubeVideoSummarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Youtube Summary",
+        "formDescription": "Give youtube url and get summary",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Youtube URL",
+              "placeholder": "https://youtu.be/eHJnEHyyN1Y?si=Zf59837H1sDvq1qn",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0c9858d-13f8-4d10-ba63-a7ec07a3f38a",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -256,
+        32
+      ],
+      "webhookId": "864689fe-9059-4031-bb7b-5a77d6cb2b4f",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "XfzZmSAG84ODgmr0z",
+          "mode": "list",
+          "cachedResultName": "YouTube Transcript (agentx/youtube-transcript)",
+          "cachedResultUrl": "https://console.apify.com/actors/XfzZmSAG84ODgmr0z/input"
+        },
+        "customBody": "={{ JSON.stringify({ video_url: $json.youtube.urls[0] }) }}",
+        "memory": 128
+      },
+      "id": "bfa527d3-71d5-4d88-b6bc-406b3199ec87",
+      "name": "Apify",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "position": [
+        144,
+        32
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "apifyApi": {
+          "id": "ae1fvnSqjaP1RXIM",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fd5b64f5-0068-4618-bbef-033bd709e3f8",
+      "name": "Summarization Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "position": [
+        576,
+        32
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\"youtube\":{\n  \"urls\": [\n    \"{{ $json['Youtube URL'] }}\"\n  ],\n  \"maxRetries\": 8,\n  \"proxyOptions\": {\n    \"useApifyProxy\": true,\n    \"apifyProxyGroups\": [\n      \"BUYPROXIES94952\"\n    ]\n  },\n  \"outputFormat\": \"captions\",\n  \"channelNameBoolean\": true,\n  \"channelIDBoolean\": true,\n  \"dateTextBoolean\": false,\n  \"relativeDateTextBoolean\": false,\n  \"datePublishedBoolean\": true,\n  \"viewCountBoolean\": false,\n  \"likesBoolean\": false,\n  \"commentsBoolean\": false,\n  \"keywordsBoolean\": false,\n  \"thumbnailBoolean\": false,\n  \"descriptionBoolean\": false\n}\n}\n ",
+        "options": {}
+      },
+      "id": "fd922325-2c8c-4f23-a75c-6b47ebec6d1d",
+      "name": "Payload",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -80,
+        32
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n\"captions\": {{ $json.captions }}\n}\n",
+        "options": {}
+      },
+      "id": "1b16239e-58d2-4c74-b5ab-be60c8160228",
+      "name": "Caption",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        352,
+        32
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "## Summarize Youtube Video using OpenAI and APify",
+        "height": 440,
+        "width": 1360
+      },
+      "id": "104c7234-d634-42d2-a695-dff411cecea0",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Summary\nUser submits a YouTube URL via a form → the URL is formatted into a payload → Apify actor fetches the video transcript → captions are extracted → OpenAI GPT-4o-mini generates the summary.",
+        "width": 1360,
+        "color": 7
+      },
+      "id": "9c5888ba-f30c-4832-99c0-42eda07f6db3",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        512,
+        240
+      ],
+      "id": "a3ac38bf-3ec3-42fc-88a0-957489f5889c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "6CT4CVLjmIxxSOUZ",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Apify": {
+      "main": [
+        [
+          {
+            "node": "Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caption": {
+      "main": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload": {
+      "main": [
+        [
+          {
+            "node": "Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "205b0919-faea-4abb-9fa3-ea8b1bc01fc3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b53e94b7c24dac567716233821520e9ab7d95597fc9928c6f2e0806531e9ed6"
+  },
+  "nodeGroups": [],
+  "id": "UMEDwUe4Zc3HyOjG",
+  "tags": []
+}

@@ -1,0 +1,443 @@
+{
+  "name": "dub.co URL Shortener",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Dub.co API Limits:\nDub’s API is capped at 10 requests per second per user.",
+        "height": 227.3959699655325,
+        "width": 346.4519761795601,
+        "color": 4
+      },
+      "id": "797630cc-29e5-4ad5-b801-42b04d0e21f4",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        816,
+        608
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "73cfe453-611e-4e2a-9a87-3630bd195279",
+      "name": "When clicking \"Test Workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        560,
+        80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Dub.co API\n**Create** Link. [Based on their API docs](https://dub.co/docs/api-reference/endpoint/create-a-new-link)",
+        "height": 605.7992490141105,
+        "width": 826.4578951225271,
+        "color": 4
+      },
+      "id": "5c377498-894e-4c3a-9fac-e97491cc61f3",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        816,
+        -32
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Control Stack",
+        "height": 870.5323777622334
+      },
+      "id": "d0cafd3b-3485-4922-898b-b6583d50a467",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        496,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "# README\n\n## Dub.co API Workflow Configuration\n| Required | Input Field           | Description                                      |\n|----------|-----------------------|--------------------------------------------------|\n|✓| **`Dub API Key`**     | _API Key for Dub.co integration._                 |\n|✓| **`Long URL`**               | _The long URL to be shortened._                    |\n| | **`Custom Slug`**           | _Slug is the path of shortened URL - default is random 7 characters._               |\n|✓| **`Project Slug`**                  | _Enter Your Dub project slug, The slug for the project to create links for. E.g. for app.dub.co/acme, the project slug is 'acme'._                   |\n| | **`Custom Domain`** | _Custom domain linked to Dub.co._                 |\n\n\n\n\n\n\n\nYou'll need to add the details listed above in the \"API Auth\" node by clicking on it and filling the fields ==>",
+        "height": 494,
+        "width": 656
+      },
+      "id": "5e33ffe9-0bd3-463b-a333-3a0b81f023e3",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -192,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "Dub API Key",
+              "stringValue": "=dub_K2Gsb5JVJHSKEYy18oh5bYCy"
+            },
+            {
+              "name": "Long URL",
+              "stringValue": "https://www.google.com"
+            },
+            {
+              "name": "Custom Slug",
+              "stringValue": "=<Optional: Slug is the path of shortened URL - default is random 7 characters>"
+            },
+            {
+              "name": "Project Slug",
+              "stringValue": "=abhin8n"
+            },
+            {
+              "name": "Custom Domain",
+              "stringValue": "=<Optional: The domain of the short link. If not provided, the primary domain for the project will be used (or dub.sh if the project has no domains)>"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5930d0f3-5d2f-47dd-8133-f95082ee2d32",
+      "name": "API Auth",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        576,
+        336
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dub.co/links",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "projectSlug",
+              "value": "={{ $json[\"Project Slug\"] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json['Dub API Key'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n{{ $ifEmpty(`\"domain\": \"${$json[\"Custom Domain\"] || \"undefined\"}\",`, \"\").replace('\"domain\": \"<Optional: The domain of the short link. If not provided, the primary domain for the project will be used (or dub.sh if the project has no domains)>\",', \"\").replace('\"domain\": \"undefined\",', \"\") }}\n{{ $ifEmpty(`\"key\": \"${$json[\"Custom Slug\"] || \"undefined\"}\",`, \"\").replace('\"key\": \"<Optional: Slug is the path of shortened URL - default is random 7 characters>\",', \"\").replace('\"key\": \"undefined\",', \"\") }}\n  \"url\": \"{{ $json[\"Long URL\"] }}\",\n  \"comments\": \"Updated using N8N.io workflow: {{$workflow.name}}\"\n}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 60000
+            }
+          },
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "336fa7a0-7d6b-449c-8479-739635937551",
+      "name": "CREATE",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        864,
+        80
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.1,
+      "alwaysOutputData": true,
+      "notes": "Create Link"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.statusCode }}",
+              "operation": "regex",
+              "value2": "200"
+            }
+          ]
+        }
+      },
+      "id": "321d9eac-9412-4314-add0-77167eab1aa4",
+      "name": "IF Slug available",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1088,
+        80
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "=https://api.dub.co/links/info",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "projectSlug",
+              "value": "={{ $('API Auth').item.json[\"Project Slug\"] }}"
+            },
+            {
+              "name": "key",
+              "value": "={{ $('API Auth').item.json[\"Custom Slug\"] }}"
+            },
+            {
+              "name": "domain",
+              "value": "={{ $('API Auth').item.json[\"Custom Domain\"] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('API Auth').item.json[\"Dub API Key\"] }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 60000
+            }
+          },
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "f4a05291-811c-4308-a007-0bbc6ef68f69",
+      "name": "RETRIEVE",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        864,
+        352
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.1,
+      "alwaysOutputData": true,
+      "notes": "Retrieve the link id"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://api.dub.co/links/{{ $json.body.id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "projectSlug",
+              "value": "={{ $('API Auth').item.json[\"Project Slug\"] }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('API Auth').item.json[\"Dub API Key\"] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    {{ $ifEmpty(`\"domain\": \"${$('API Auth').item.json[\"Custom Domain\"] || \"undefined\"}\",`, \"\").replace('\"domain\": \"<Optional: The domain of the short link. If not provided, the primary domain for the project will be used (or dub.sh if the project has no domains)>\",', \"\").replace('\"domain\": \"undefined\",', \"\") }}\n{{ $ifEmpty(`\"key\": \"${$('API Auth').item.json[\"Custom Slug\"] || \"undefined\"}\",`, \"\").replace('\"key\": \"<Optional: Slug is the path of shortened URL - default is random 7 characters>\",', \"\").replace('\"key\": \"undefined\",', \"\") }}\n\n  \"url\": \"{{ $('API Auth').item.json[\"Long URL\"] }}\",\n  \"comments\": \"Updated using N8N.io workflow: {{$workflow.name}}\"\n}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 10,
+              "batchInterval": 60000
+            }
+          },
+          "allowUnauthorizedCerts": true,
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3c209ec3-46c5-493c-a0c1-bfd7ebc09d0f",
+      "name": "UPDATE",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1104,
+        352
+      ],
+      "notesInFlow": true,
+      "typeVersion": 4.1,
+      "alwaysOutputData": true,
+      "notes": "Update Link"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Shortened URL",
+              "value": "={{ $json.body.shortLink }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f2c52753-ed92-4f4a-a939-f16301a562ba",
+      "name": "Shortened URL",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1456,
+        352
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a7f64fb9-85e8-496e-98a5-b1bed42fcf03",
+      "name": "Done",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        576,
+        576
+      ],
+      "typeVersion": 3.2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "CREATE": {
+      "main": [
+        [
+          {
+            "node": "IF Slug available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UPDATE": {
+      "main": [
+        [
+          {
+            "node": "Shortened URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Auth": {
+      "main": [
+        [
+          {
+            "node": "CREATE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RETRIEVE": {
+      "main": [
+        [
+          {
+            "node": "UPDATE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shortened URL": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Slug available": {
+      "main": [
+        [
+          {
+            "node": "Shortened URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RETRIEVE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking \"Test Workflow\"": {
+      "main": [
+        [
+          {
+            "node": "API Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ecb52bca-1864-4e9a-b761-6bf240b5c4d6",
+  "meta": {
+    "instanceId": "1b53e94b7c24dac567716233821520e9ab7d95597fc9928c6f2e0806531e9ed6"
+  },
+  "nodeGroups": [],
+  "id": "C6qQ8Hi1cLfk3SK8",
+  "tags": []
+}
